@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ru" data-build="3"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<html lang="ru" data-build="4"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Мой гардероб</title>
 <link rel="manifest" href="./manifest.webmanifest"><link rel="apple-touch-icon" href="icon180.png"><link rel="icon" href="icon192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Гардероб"><meta name="theme-color" content="#ffe2ee"><style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -55,7 +55,7 @@ dialog{overscroll-behavior:contain}#busy{text-align:center;padding:36px 20px}#bu
 #about p{line-height:1.45}#empty img{box-shadow:0 8px 27px #c52a6517}
 .heart{width:40px;height:40px;top:2px;right:2px}#add{touch-action:manipulation}
 @media(max-width:360px){main{padding-inline:10px}.cat:last-child{font-size:10px}}
-</style><link rel="stylesheet" href="./studio.css?v=3">
+</style><link rel="stylesheet" href="./studio.css?v=4">
 <main>
 <header><div><h1>Мой гардероб</h1><p id="total"></p></div><button id="favs" class="round" aria-label="Только избранное"></button></header>
 <div id="stylebar"><button id="try-on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6a3 3 0 1 1 4 3q-1 .4-1 2L2 17q-1 2 1 2h18q2 0 1-2l-10-6"/></svg>Собрать образ</button><button id="collection">Мои образы</button></div>
@@ -78,23 +78,26 @@ dialog{overscroll-behavior:contain}#busy{text-align:center;padding:36px 20px}#bu
 
 <dialog id="busy"><img src="hanger.jpg" alt=""><h2 id="step" aria-live="polite">Обрабатываем фото…</h2><p class="note">В первый раз загружаются модели для распознавания.</p><button id="stop" class="link">Отмена</button></dialog>
 <dialog id="about"><h2>Гардероб на iPhone</h2><p>Откройте ссылку в Safari, нажмите «Поделиться» и выберите «На экран Домой». Если есть переключатель «Открывать как веб-приложение», включите его.</p><p>Сначала установите приложение, потом добавляйте вещи через его значок. У Safari и значка могут быть разные хранилища.</p><p>Фото обрабатываются на устройстве. Вещи хранятся здесь, без синхронизации. Если удалить приложение или очистить данные сайта, они могут пропасть. Сохраняйте исходные фото.</p><button class="primary" id="dismiss">Понятно</button></dialog>
-<script defer src="vision.js?v=3"></script><script defer src="app.js?v=3"></script><dialog id="studio" aria-label="Примерочная">
+<script defer src="vision.js?v=4"></script><script defer src="app.js?v=4"></script><dialog id="studio" aria-label="Примерочная">
  <div class="room">
   <div class="row"><button id="leave" class="round" aria-label="Закрыть примерочную">×</button><h2>Примерочная</h2><button id="keep">Сохранить</button></div>
-  <div id="scene"><canvas id="model" width="768" height="1152" aria-label="Кукла в выбранных вещах"></canvas>
+  <div id="scene"><canvas id="model" width="768" height="1152" tabindex="0" aria-label="Перемещай вещь пальцем или стрелками. Двумя пальцами меняй размер и поворачивай."></canvas></div>
+  <div id="bar">
    <button id="personal">Образы</button>
+   <div id="tools"><button id="adjust" aria-expanded="false" aria-controls="fit">Посадка</button><button id="takeoff">Снять</button></div>
    <button id="clear">Снять всё</button>
-   <div id="tools"><button id="adjust">Посадка</button><button id="takeoff">Снять</button></div>
+  </div>
+  <div id="tray">
+   <div id="tip" role="status"></div>
+   <div id="rails" aria-label="Категории одежды"></div>
+   <div id="rack"></div>
    <div id="fit" hidden>
-     <label>Ширина<input id="widthFit" type="range" min="40" max="230"></label>
-     <label>Длина<input id="heightFit" type="range" min="40" max="230"></label>
-     <label>Поворот<input id="turnFit" type="range" min="-90" max="90"></label>
+     <label>Ширина<input id="widthFit" type="range" min="15" max="400"></label>
+     <label>Длина<input id="heightFit" type="range" min="15" max="400"></label>
+     <label>Поворот<input id="turnFit" type="range" min="-180" max="180"></label>
      <div class="row"><button id="natural">Как на фото</button><button id="revert">Сбросить</button><button id="doneFit">Готово</button></div>
    </div>
   </div>
-  <div id="tip" role="status"></div>
-  <div id="rails" aria-label="Категории одежды"></div>
-  <div id="rack"></div>
  </div>
 </dialog>
 
@@ -105,7 +108,7 @@ dialog{overscroll-behavior:contain}#busy{text-align:center;padding:36px 20px}#bu
 <dialog id="gallery"><div class="row"><h2>Мои образы</h2><button id="closeLooks" class="round" aria-label="Закрыть">×</button></div>
  <div id="looks"></div><button class="primary" id="createLook">Новый образ</button>
 </dialog>
-<script defer src="fit.js?v=3"></script><script defer src="studio.js?v=3"></script>
+<script defer src="fit.js?v=4"></script><script defer src="studio.js?v=4"></script>
 <script>
 ;(()=>{
  const button=document.getElementById('updateApp')

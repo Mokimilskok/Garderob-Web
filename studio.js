@@ -27,8 +27,23 @@ function asset(a){
  const item=images[a.kind]
  return item&&(a.natural?item.raw:item.fit)
 }
+let view={scale:1}
+function resizeRoom(){
+ const w=model.clientWidth,h=model.clientHeight
+ if(!w||!h)return
+ stopDrag()
+ const pixelRatio=Math.min(3,window.devicePixelRatio||1,1792/Math.max(w,h))
+ model.width=int(w*pixelRatio)
+ model.height=int(h*pixelRatio)
+ view.scale=Math.min(w/1024,h/1536)
+ redraw()
+}
+new ResizeObserver(resizeRoom).observe(model)
 function redraw(){
- ctx.setTransform(.75,0,0,.75,0,0);ctx.clearRect(0,0,1024,1536)
+ const w=model.width,h=model.height,s=Math.min(w/1024,h/1536)
+ ctx.resetTransform()
+ ctx.clearRect(0,0,w,h)
+ ctx.setTransform(s,0,0,s,w/2-512*s,h/2-768*s)
  if(base.naturalWidth)ctx.drawImage(base,0,0,1024,1536)
  for(const a of layers()){
   const v=asset(a);if(!v)continue
@@ -47,20 +62,21 @@ function release(k){
  if(v){v.fit.c.width=1;v.raw.c.width=1;delete images[k]}
  delete worn[k]
 }
-function dispose(){for(const k of order)release(k)}
+function dispose(){stopDrag();for(const k of order)release(k)}
 function controls(){
+ stopDrag()
  const active=worn[selected]
  $('tools').hidden=!active||pending
  $('clear').hidden=!layers().length
  $('keep').disabled=!layers().length||pending||!base.naturalWidth
- $('fit').hidden=true
+ toggleFit(false)
  for(const el of $('rails').children){
   const k=Number(el.dataset.k)
   el.setAttribute('aria-pressed',k===selected)
   el.textContent=short[k]+(worn[k]?' ✓':'')
  }
  for(const el of $('rack').querySelectorAll('[data-id]'))el.setAttribute('aria-pressed',el.dataset.id===active?.id)
- say(pending?'Готовим вещь для примерки…':active?'Перетащи вещь или нажми «Посадка»':layers().length?'Выбери вещь для следующего слоя':'Нажми на вещь, чтобы примерить её')
+ say(pending?'Готовим вещь для примерки…':active?'Тяни одним пальцем · Двумя — размер и поворот':layers().length?'Выбери вещь для следующего слоя':'Нажми на вещь, чтобы примерить её')
  redraw()
 }
 function showRack(k,center=false){
@@ -117,7 +133,7 @@ async function openRoom(config=draft,first=null){
  const key=++token
  dispose()
  if(!studio.open)studio.showModal()
- studio.scrollTop=0
+ studio.scrollTop=0;resizeRoom()
  let missed=false;pending=true
  showRack(first?.kind||config[0]?.kind||own[0]?.kind||1,true)
  await base.decode().catch(()=>{})
@@ -158,50 +174,97 @@ function fillFit(){
  for(const [id,prop,r] of adjustFields)$(id).value=int(item[prop]*r)
  $('natural').textContent=item.natural?'По фигуре':'Как на фото'
 }
-for(const [id,key,mul] of adjustFields)$(id).oninput=()=>{if(worn[selected]){worn[selected][key]=Number($(id).value)/mul;redraw()}}
-btn('adjust',()=>{fillFit();$('fit').hidden=false})
-btn('doneFit',()=>{$('fit').hidden=true})
-btn('natural',()=>{const a=worn[selected];a.natural=!a.natural;fillFit();redraw()})
-btn('revert',()=>{worn[selected]=clean(worn[selected]);fillFit();redraw()})
-// Pointer coordinates account for object-fit: contain on short and tall screens.
+for(const [id,key,mul] of adjustFields)$(id).oninput=()=>{if(worn[selected]){stopDrag();worn[selected][key]=Number($(id).value)/mul;redraw()}}
+function toggleFit(open){
+ stopDrag()
+ $('fit').hidden=!open
+ $('adjust').setAttribute('aria-expanded',String(open))
+ if(open)fillFit()
+}
+btn('adjust',()=>toggleFit($('fit').hidden))
+btn('doneFit',()=>toggleFit(false))
+btn('natural',()=>{stopDrag();const a=worn[selected];a.natural=!a.natural;fillFit();redraw()})
+btn('revert',()=>{stopDrag();worn[selected]=clean(worn[selected]);fillFit();redraw()})
+// The same reference space is used for painting, picking and saving outfits.
 const fingers=new Map()
 let drag
 function point(e){
- const r=model.getBoundingClientRect(),s=Math.min(r.width/1024,r.height/1536)
- return {x:(e.clientX-r.left-r.width/2)/s+512,y:(e.clientY-r.top-r.height/2)/s+768}
+ const r=model.getBoundingClientRect()
+ return {x:(e.clientX-r.left-r.width/2)/view.scale+512,y:(e.clientY-r.top-r.height/2)/view.scale+768}
 }
-function distance(){
- const [p,q]=fingers.values();return q?Math.max(1,Math.hypot(p.x-q.x,p.y-q.y)):1
+function gesture(){
+ const [p,q]=fingers.values()
+ if(!q)return {x:p.x,y:p.y,dist:1,angle:0}
+ return {x:(p.x+q.x)/2,y:(p.y+q.y)/2,dist:Math.max(1,Math.hypot(q.x-p.x,q.y-p.y)),angle:Math.atan2(q.y-p.y,q.x-p.x)}
 }
 function beginDrag(){
- const a=worn[selected],p=[...fingers.values()][0]
- drag=a&&p?{a,start:p,dist:distance(),before:{...a}}:null
+ const a=worn[selected]
+ drag=a&&fingers.size?{a,start:gesture(),before:{...a}}:null
+}
+function stopDrag(){
+ drag=null
+ fingers.clear()
+}
+function place(a,v,before,start,p,pinch){
+ let angle=0,scale=1
+ if(pinch){
+  angle=p.angle-start.angle
+  scale=limit(p.dist/start.dist,.15/Math.min(before.sx,before.sy),4/Math.max(before.sx,before.sy))
+  a.sx=before.sx*scale
+  a.sy=before.sy*scale
+  const degrees=before.angle+angle*180/Math.PI
+  a.angle=degrees-360*Math.round(degrees/360)
+ }
+ // Keep the grabbed point under the finger or the midpoint of the two fingers.
+ const x=v.x+before.x-start.x,y=v.y+before.y-start.y
+ const c=Math.cos(angle)*scale,s=Math.sin(angle)*scale
+ a.x=p.x-v.x+c*x-s*y
+ a.y=p.y-v.y+s*x+c*y
+}
+function pick(p){
+ return layers().reverse().find(a=>{
+  const v=asset(a),x=p.x-v.x-a.x,y=p.y-v.y-a.y,ang=a.angle*Math.PI/180
+  const u=(x*Math.cos(ang)+y*Math.sin(ang))/a.sx/v.w+.5,j=(-x*Math.sin(ang)+y*Math.cos(ang))/a.sy/v.h+.5
+  return u>=0&&u<1&&j>=0&&j<1&&v.c.getContext('2d').getImageData(Math.floor(u*v.c.width),Math.floor(j*v.c.height),1,1).data[3]>30
+ })
 }
 model.onpointerdown=e=>{
- if(pending||!$('fit').hidden)return
+ if(pending||fingers.size>=2||e.button!==0)return
  const p=point(e)
- if(!fingers.size){
-  const hit=layers().reverse().find(a=>{
-   const v=asset(a),x=p.x-v.x-a.x,y=p.y-v.y-a.y,ang=a.angle*Math.PI/180
-   const u=(x*Math.cos(ang)+y*Math.sin(ang))/a.sx/v.w+.5,j=(-x*Math.sin(ang)+y*Math.cos(ang))/a.sy/v.h+.5
-   return u>=0&&u<1&&j>=0&&j<1&&v.c.getContext('2d').getImageData(Math.floor(u*v.c.width),Math.floor(j*v.c.height),1,1).data[3]>30
-  })
+ if(!fingers.size&&$('fit').hidden){
+  const hit=pick(p)
   if(hit&&hit.kind!==selected)showRack(hit.kind,true)
  }
  if(!worn[selected])return
- model.setPointerCapture(e.pointerId);fingers.set(e.pointerId,p);beginDrag()
+ e.preventDefault()
+ model.setPointerCapture(e.pointerId)
+ fingers.set(e.pointerId,p)
+ beginDrag()
 }
 model.onpointermove=e=>{
  if(!drag||!fingers.has(e.pointerId))return
+ const {a,start,before}=drag,v=asset(a)
+ if(!v||a!==worn[selected])return stopDrag()
  fingers.set(e.pointerId,point(e))
- const {a,start,dist,before}=drag,p=[...fingers.values()][0],v=asset(a)
- if(!v)return
- if(fingers.size===1){
-  a.x=limit(before.x+p.x-start.x,60-v.x,964-v.x);a.y=limit(before.y+p.y-start.y,50-v.y,1486-v.y)
- }else{a.sx=limit(before.sx*distance()/dist,.4,2.3);a.sy=limit(before.sy*distance()/dist,.4,2.3)}
+ place(a,v,before,start,gesture(),fingers.size===2)
+ if(!$('fit').hidden)fillFit()
  redraw()
 }
-model.onlostpointercapture=model.onpointerup=model.onpointercancel=e=>{fingers.delete(e.pointerId);beginDrag()}
+model.onlostpointercapture=model.onpointerup=model.onpointercancel=e=>{
+ if(fingers.delete(e.pointerId))beginDrag()
+}
+window.addEventListener('blur',stopDrag)
+model.oncontextmenu=e=>e.preventDefault()
+model.onkeydown=e=>{
+ const a=worn[selected],step=e.shiftKey?16:2
+ if(!a||pending||!['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(e.key))return
+ e.preventDefault()
+ if(e.key==='ArrowLeft')a.x-=step
+ if(e.key==='ArrowRight')a.x+=step
+ if(e.key==='ArrowUp')a.y-=step
+ if(e.key==='ArrowDown')a.y+=step
+ redraw()
+}
 
 btn('keep',async()=>{
  if(pending||!layers().length)return
@@ -212,7 +275,9 @@ btn('cancelName',()=>$('naming').close())
 btn('saveLook',async()=>{
  $('saveLook').disabled=true
  try{
-  const thumb=canvas(320,480);thumb.getContext('2d').drawImage(model,0,0,320,480)
+  const thumb=canvas(320,480),scale=Math.min(320/model.width,480/model.height)
+  const w=model.width*scale,h=model.height*scale
+  thumb.getContext('2d').drawImage(model,(320-w)/2,(480-h)/2,w,h)
   let name=$('lookName').value.trim()
   if(!name)name='Образ '+new Date().toLocaleString('ru-RU',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})
   const look={id:crypto.randomUUID(),name,layers:layers().map(l=>({...l})),created:Date.now(),preview:await encode(thumb)}

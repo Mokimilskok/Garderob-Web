@@ -1,4 +1,4 @@
-const BUILD='3'
+const BUILD='4'
 const scope=self.registration.scope
 const cacheName='rose-shell-'+scope+'-'+BUILD
 const url=file=>new URL(file,scope).href
@@ -13,7 +13,7 @@ async function download(key,source=key){
  if(!r.ok||r.redirected)throw Error('Unavailable: '+key)
  if(key===home){
   const html=await r.clone().text()
-  if(!html.includes('id="try-on"')||!html.includes('data-build='))throw Error('Old home')
+  if(!html.includes('id="try-on"')||!html.includes('data-build="'+BUILD+'"'))throw Error('Old home')
  }else if((r.headers.get('content-type')||'').includes('text/html'))throw Error('Unexpected HTML')
  const copy=r.clone()
  await caches.open(cacheName).then(c=>c.put(key,copy)).catch(()=>{})
@@ -25,7 +25,7 @@ self.addEventListener('install',e=>e.waitUntil((async()=>{
 })()))
 self.addEventListener('activate',e=>e.waitUntil((async()=>{
  const names=await caches.keys()
- const upgrade=legacy.some(k=>names.includes(k)) && BUILD==='3'
+ const upgrade=legacy.some(k=>names.includes(k)) && !names.includes('rose-shell-'+scope+'-3')
  const windows=upgrade?await self.clients.matchAll({type:'window'}):[]
  await self.clients.claim()
  // Old pages have no update listener. Switch their home screen once.
