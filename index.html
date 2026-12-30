@@ -55,9 +55,10 @@ dialog{overscroll-behavior:contain}#busy{text-align:center;padding:36px 20px}#bu
 #about p{line-height:1.45}#empty img{box-shadow:0 8px 27px #c52a6517}
 .heart{width:40px;height:40px;top:2px;right:2px}#add{touch-action:manipulation}
 @media(max-width:360px){main{padding-inline:10px}.cat:last-child{font-size:10px}}
-</style>
+</style><link rel="stylesheet" href="./studio.css">
 <main>
 <header><div><h1>Мой гардероб</h1><p id="total"></p></div><button id="favs" class="round" aria-label="Только избранное"></button></header>
+<div id="stylebar"><button id="try-on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6a3 3 0 1 1 4 3q-1 .4-1 2L2 17q-1 2 1 2h18q2 0 1-2l-10-6"/></svg>Собрать образ</button><button id="collection">Мои образы</button></div>
 <div id="categories"></div>
 <section id="list"><div class="row"><h2 id="heading"></h2><span id="num"></span></div><div id="grid"></div></section>
 <section id="empty" hidden><img src="hanger.jpg" alt=""><h2 id="welcome"></h2><p id="hint"></p><button id="reset" class="link">Показать все вещи</button></section>
@@ -72,9 +73,37 @@ dialog{overscroll-behavior:contain}#busy{text-align:center;padding:36px 20px}#bu
 <label>Категория<select id="kind" required></select></label>
 <label>Название<input type="text" id="name"></label>
 <button class="primary" id="save">Сохранить</button>
-<button class="link" id="remove">Удалить вещь</button>
+<button class="link" id="wearItem">Примерить</button><button class="link" id="remove">Удалить вещь</button>
 </dialog>
 
 <dialog id="busy"><img src="hanger.jpg" alt=""><h2 id="step" aria-live="polite">Обрабатываем фото…</h2><p class="note">В первый раз загружаются модели для распознавания.</p><button id="stop" class="link">Отмена</button></dialog>
 <dialog id="about"><h2>Гардероб на iPhone</h2><p>Откройте ссылку в Safari, нажмите «Поделиться» и выберите «На экран Домой». Если есть переключатель «Открывать как веб-приложение», включите его.</p><p>Сначала установите приложение, потом добавляйте вещи через его значок. У Safari и значка могут быть разные хранилища.</p><p>Фото обрабатываются на устройстве. Вещи хранятся здесь, без синхронизации. Если удалить приложение или очистить данные сайта, они могут пропасть. Сохраняйте исходные фото.</p><button class="primary" id="dismiss">Понятно</button></dialog>
-<script defer src="vision.js"></script><script defer src="app.js"></script></html>
+<script defer src="vision.js"></script><script defer src="app.js"></script><dialog id="studio" aria-label="Примерочная">
+ <div class="room">
+  <div class="row"><button id="leave" class="round" aria-label="Закрыть примерочную">×</button><h2>Примерочная</h2><button id="keep">Сохранить</button></div>
+  <div id="scene"><canvas id="model" width="768" height="1152" aria-label="Кукла в выбранных вещах"></canvas>
+   <button id="personal">Образы</button>
+   <button id="clear">Снять всё</button>
+   <div id="tools"><button id="adjust">Посадка</button><button id="takeoff">Снять</button></div>
+   <div id="fit" hidden>
+     <label>Ширина<input id="widthFit" type="range" min="40" max="230"></label>
+     <label>Длина<input id="heightFit" type="range" min="40" max="230"></label>
+     <label>Поворот<input id="turnFit" type="range" min="-90" max="90"></label>
+     <div class="row"><button id="natural">Как на фото</button><button id="revert">Сбросить</button><button id="doneFit">Готово</button></div>
+   </div>
+  </div>
+  <div id="tip" role="status"></div>
+  <div id="rails" aria-label="Категории одежды"></div>
+  <div id="rack"></div>
+ </div>
+</dialog>
+
+<dialog id="naming">
+ <h2>Сохранить образ</h2><br><label>Название<input id="lookName" maxlength="60" autocomplete="off" placeholder="Например, на прогулку"></label>
+ <button class="primary" id="saveLook">Сохранить образ</button><button class="link" id="cancelName">Отмена</button>
+</dialog>
+<dialog id="gallery"><div class="row"><h2>Мои образы</h2><button id="closeLooks" class="round" aria-label="Закрыть">×</button></div>
+ <div id="looks"></div><button class="primary" id="createLook">Новый образ</button>
+</dialog>
+<script defer src="fit.js"></script><script defer src="studio.js"></script>
+</html>

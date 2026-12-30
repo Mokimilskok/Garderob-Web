@@ -74,7 +74,7 @@ function showPhoto(cut){
 function edit(a,isNew=false){
  editing={a,isNew}
  $('editorTitle').textContent=isNew?'Новая вещь':'Моя вещь'
- $('kind').value=a.kind||'';$('name').value=a.name||'';$('remove').hidden=isNew
+ $('kind').value=a.kind||'';$('name').value=a.name||'';$('remove').hidden=isNew;$('wearItem').hidden=isNew
  $('modes').hidden=!a.isolated;$('info').hidden=!isNew
  $('info').textContent=(!a.isolated?'Не удалось убрать фон. Можно сохранить фото как есть. ':'')+(a.kind?'Проверьте предложенную категорию.':'Выберите категорию вручную.')
  showPhoto(!!a.isolated);change();$('sheet').showModal();$('sheet').scrollTop=0
@@ -95,7 +95,7 @@ btn('save',async()=>{
   if(isNew)favorites=false
   if(filter)filter=k
   $('sheet').close();await refresh()
-  if(isNew)window.scrollTo(0,0)
+  if(isNew){window.scrollTo(0,0);window.dispatchEvent(new CustomEvent('wardrobe-save',{detail:row.id}))}
  }catch{storageError()}finally{$('save').disabled=false}
 })
 btn('remove',async()=>{
@@ -121,4 +121,4 @@ $('file').onchange=async()=>{
 btn('reset',reset);btn('favs',()=>{favorites=!favorites;render()})
 $('add').disabled=true
 openDB().then(async d=>{db=d;await refresh();$('add').disabled=false}).catch(()=>{render();$('hint').textContent='Хранилище недоступно. Откройте приложение в обычной вкладке Safari и разрешите хранение данных.'})
-if('serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js').catch(()=>{})
+if('serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'}).catch(()=>{})

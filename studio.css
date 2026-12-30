@@ -1,0 +1,46 @@
+#stylebar{display:flex;background:white;border-radius:20px;box-shadow:0 4px 14px #ad144909;padding:4px;margin-top:18px;gap:3px;align-items:center}
+#stylebar button{font-size:14px;color:var(--rose);height:44px;flex:1;border-radius:17px}
+#stylebar #try-on{background:var(--rose);flex:1.45;color:white;display:flex;align-items:center;justify-content:center;gap:7px}
+#stylebar svg{width:21px}
+#wearItem,#remove{display:block;margin:8px auto 0}
+#remove{font-weight:500;color:var(--muted)}
+#studio{margin:auto;padding:0;width:min(100%,460px);height:100dvh;max-width:100%;max-height:100dvh;border-radius:0;overflow:hidden;background:linear-gradient(#ffe1ee,#fff9fb)}
+.room{display:grid;grid-template-rows:auto minmax(200px,1fr) auto auto auto;height:100%;padding:calc(10px + env(safe-area-inset-top)) 12px calc(10px + env(safe-area-inset-bottom));gap:8px;overflow-y:auto}
+.room .round,#closeLooks{width:40px;height:40px;font-size:25px;font-weight:400}
+.room h2{font-size:20px}
+#keep{padding:12px 14px;border-radius:24px;color:white;background:var(--rose);font-size:14px}
+#keep:disabled{opacity:.45}
+#scene{position:relative;isolation:isolate;display:grid;place-items:center;border-radius:26px;background:radial-gradient(ellipse at center,#fff 25%,#fff4f8 75%,#ffebf4);box-shadow:inset 0 0 0 1px #fff}
+#scene:before{position:absolute;content:"";width:37%;height:3%;border-radius:50%;bottom:1.2%;background:#bd749c2e;filter:blur(5px)}
+#model{position:absolute;height:96%;width:100%;object-fit:contain;touch-action:none;-webkit-user-select:none;user-select:none}
+#scene button{background:#ffffffed;color:var(--rose);padding:11px;border-radius:20px;font-size:13px;box-shadow:0 1px 6px #90345112}
+#personal,#clear,#tools{position:absolute;top:9px}
+#personal{left:9px}#clear{right:9px;color:var(--muted)!important}#tools{top:auto;bottom:10px;right:9px;display:grid;gap:8px}
+#tools #adjust{background:var(--rose);color:#fff}
+#tip{text-align:center;font-size:13px;color:var(--muted);min-height:17px}
+#rails,#rack{display:flex;overflow-x:auto;scrollbar-width:none;align-items:center;gap:7px;min-width:0}
+#rails button{white-space:nowrap;border-radius:20px;font-size:14px;color:var(--muted);background:white;padding:11px 14px}
+#rails button[aria-pressed=true]{background:var(--rose);color:white}
+#rack{min-height:102px;padding-bottom:3px}
+#rack button{flex:0 0 86px;height:98px;border-radius:17px;background:white;padding:6px;overflow:hidden;border:2px solid transparent;font-size:13px}
+#rack button[aria-pressed=true]{border-color:var(--rose);color:var(--rose);background:#fff0f6}
+#rack img{display:block;width:100%;height:62px;object-fit:contain;margin-bottom:4px}
+#rack span{display:block;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+#rack .extra{color:var(--rose);border:1px dashed #e68caf;background:transparent}
+#rack .extra b{display:block;font-size:25px;font-weight:400;margin-bottom:5px}
+#rack p{margin-left:10px;color:var(--muted);font-size:14px}
+#fit{position:absolute;inset:auto 5px 4px;padding:10px 12px;border-radius:18px;background:#fffffff5;box-shadow:0 3px 18px #54133421}
+#fit label{font-size:13px;display:flex;gap:12px;align-items:center;justify-content:space-between}
+#fit input{width:70%;height:32px;padding:0;margin:0;accent-color:var(--rose)}
+#fit button{box-shadow:none;padding-inline:5px}
+#profile,#naming{text-align:center}#profile p{margin:15px 0;line-height:1.4}#profile .link{font-size:14px}
+#gallery{max-width:430px}
+#looks{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:18px 0}
+#looks p{grid-column:1/-1;text-align:center;padding:10px;line-height:1.5}
+#looks article{text-align:center;min-width:0;padding:8px}
+#looks article button{width:100%;font-size:14px;overflow-wrap:anywhere}
+#looks img{width:100%;height:180px;object-fit:contain;display:block;margin-bottom:6px}
+#looks .link{font-size:13px;padding:8px}
+body:has(dialog[open]){overflow:hidden}
+@media(max-height:690px){.room{gap:4px}#rack{min-height:80px}#rack button{height:78px}#rack img{height:42px}}
+@media(max-width:355px){.room h2{font-size:16px}#keep{font-size:13px}#scene button{font-size:12px;padding:8px}#stylebar button{font-size:13px}}
