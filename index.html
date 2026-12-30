@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<html lang="ru" data-build="3"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Мой гардероб</title>
 <link rel="manifest" href="./manifest.webmanifest"><link rel="apple-touch-icon" href="icon180.png"><link rel="icon" href="icon192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Гардероб"><meta name="theme-color" content="#ffe2ee"><style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -37,7 +37,7 @@ footer{position:fixed;z-index:1;bottom:0;left:50%;transform:translateX(-50%);wid
 #empty p{margin:8px auto;line-height:1.45;color:var(--muted);max-width:300px}
 .link{color:var(--rose);padding:10px}
 nav{margin:25px auto 0;justify-content:center;gap:12px;font-size:13px;font-weight:500;color:var(--muted)}
-nav button{text-decoration:underline;text-underline-offset:3px}
+nav{flex-wrap:wrap}nav button{min-height:44px;text-decoration:underline;text-underline-offset:3px}
 dialog{padding:20px;border:0;background:linear-gradient(var(--blush),var(--base) 45%);border-radius:25px;max-width:min(400px,96vw);width:100%;color:var(--ink);max-height:94dvh}
 dialog::backdrop{background:#33132766;backdrop-filter:blur(3px)}
 dialog .photo{height:min(30vh,265px);margin:10px auto}
@@ -55,14 +55,14 @@ dialog{overscroll-behavior:contain}#busy{text-align:center;padding:36px 20px}#bu
 #about p{line-height:1.45}#empty img{box-shadow:0 8px 27px #c52a6517}
 .heart{width:40px;height:40px;top:2px;right:2px}#add{touch-action:manipulation}
 @media(max-width:360px){main{padding-inline:10px}.cat:last-child{font-size:10px}}
-</style><link rel="stylesheet" href="./studio.css">
+</style><link rel="stylesheet" href="./studio.css?v=3">
 <main>
 <header><div><h1>Мой гардероб</h1><p id="total"></p></div><button id="favs" class="round" aria-label="Только избранное"></button></header>
 <div id="stylebar"><button id="try-on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6a3 3 0 1 1 4 3q-1 .4-1 2L2 17q-1 2 1 2h18q2 0 1-2l-10-6"/></svg>Собрать образ</button><button id="collection">Мои образы</button></div>
 <div id="categories"></div>
 <section id="list"><div class="row"><h2 id="heading"></h2><span id="num"></span></div><div id="grid"></div></section>
 <section id="empty" hidden><img src="hanger.jpg" alt=""><h2 id="welcome"></h2><p id="hint"></p><button id="reset" class="link">Показать все вещи</button></section>
-<nav><button id="help">Установка и хранение фото</button></nav>
+<nav><button id="help">Установка и хранение фото</button><button id="updateApp">Обновить</button></nav>
 <footer><button id="add" class="primary"><b>+</b>Добавить вещь</button></footer>
 </main>
 <input id="file" type="file" accept="image/*">
@@ -78,7 +78,7 @@ dialog{overscroll-behavior:contain}#busy{text-align:center;padding:36px 20px}#bu
 
 <dialog id="busy"><img src="hanger.jpg" alt=""><h2 id="step" aria-live="polite">Обрабатываем фото…</h2><p class="note">В первый раз загружаются модели для распознавания.</p><button id="stop" class="link">Отмена</button></dialog>
 <dialog id="about"><h2>Гардероб на iPhone</h2><p>Откройте ссылку в Safari, нажмите «Поделиться» и выберите «На экран Домой». Если есть переключатель «Открывать как веб-приложение», включите его.</p><p>Сначала установите приложение, потом добавляйте вещи через его значок. У Safari и значка могут быть разные хранилища.</p><p>Фото обрабатываются на устройстве. Вещи хранятся здесь, без синхронизации. Если удалить приложение или очистить данные сайта, они могут пропасть. Сохраняйте исходные фото.</p><button class="primary" id="dismiss">Понятно</button></dialog>
-<script defer src="vision.js"></script><script defer src="app.js"></script><dialog id="studio" aria-label="Примерочная">
+<script defer src="vision.js?v=3"></script><script defer src="app.js?v=3"></script><dialog id="studio" aria-label="Примерочная">
  <div class="room">
   <div class="row"><button id="leave" class="round" aria-label="Закрыть примерочную">×</button><h2>Примерочная</h2><button id="keep">Сохранить</button></div>
   <div id="scene"><canvas id="model" width="768" height="1152" aria-label="Кукла в выбранных вещах"></canvas>
@@ -105,5 +105,26 @@ dialog{overscroll-behavior:contain}#busy{text-align:center;padding:36px 20px}#bu
 <dialog id="gallery"><div class="row"><h2>Мои образы</h2><button id="closeLooks" class="round" aria-label="Закрыть">×</button></div>
  <div id="looks"></div><button class="primary" id="createLook">Новый образ</button>
 </dialog>
-<script defer src="fit.js"></script><script defer src="studio.js"></script>
+<script defer src="fit.js?v=3"></script><script defer src="studio.js?v=3"></script>
+<script>
+;(()=>{
+ const button=document.getElementById('updateApp')
+ const sw=navigator.serviceWorker
+ const check=()=>sw?.getRegistration().then(r=>r?.update()).catch(()=>{})
+ const reload=()=>location.replace('./index.html?refresh='+Date.now())
+ button.onclick=()=>{
+  if(!navigator.onLine){button.textContent='Нет сети';return}
+  button.disabled=true
+  button.textContent='Обновляем…'
+  Promise.race([check(),new Promise(resolve=>setTimeout(resolve,3000))]).then(reload)
+ }
+ window.addEventListener('online',()=>{button.textContent='Обновить';check()})
+ window.addEventListener('pageshow',e=>{if(e.persisted)check()})
+ document.addEventListener('visibilitychange',()=>{if(!document.hidden)check()})
+ if(sw&&sw.controller)sw.addEventListener('controllerchange',()=>{
+  if(document.querySelector('dialog[open]'))button.textContent='Обновить версию'
+  else reload()
+ },{once:true})
+})()
+</script>
 </html>
